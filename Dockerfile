@@ -9,7 +9,10 @@ WORKDIR /app
 
 COPY package.json package-lock.json ./
 COPY scripts ./scripts
-RUN npm ci --no-audit --no-fund
+# Usamos `npm install` (no `npm ci`) porque algunos paquetes con peer-deps
+# de React 19 desincronizan el lockfile entre plataformas. `--legacy-peer-deps`
+# evita errores de peer dependencies sin alterar la app.
+RUN npm install --no-audit --no-fund --legacy-peer-deps
 
 # ---------- Etapa 2: builder ----------
 # Compilamos la aplicación Next.js para producción.
