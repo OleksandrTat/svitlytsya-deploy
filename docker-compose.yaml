@@ -1,0 +1,60 @@
+services:
+  app:
+    # IMPORTANTE: cambia el nombre por el de tu repo en Docker Hub.
+    image: ${DOCKER_HUB_USER:-0leksandrt}/svitlytsya:${APP_TAG:-v1}
+    container_name: svitlytsya-app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - svitlytsya-net
+
+  db:
+    image: postgres:16-alpine
+    container_name: svitlytsya-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-svitlytsya}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Cualquier .sql o .sh dentro de ./backup/ se ejecuta al inicializar la BD vacía.
+      - ./backup:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-svitlytsya}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - svitlytsya-net
+
+  adminer:
+    image: adminer:4
+    container_name: svitlytsya-adminer
+    restart: unless-stopped
+    ports:
+      - "${ADMINER_PORT:-8081}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - svitlytsya-net
+
+volumes:
+  db-data:
+
+networks:
+  svitlytsya-net:
+    driver: bridge
