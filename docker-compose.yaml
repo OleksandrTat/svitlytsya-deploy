@@ -1,7 +1,7 @@
 services:
   app:
     # IMPORTANTE: cambia el nombre por el de tu repo en Docker Hub.
-    image: ${DOCKER_HUB_USER:-0leksandrt}/svitlytsya:${APP_TAG:-v1}
+    image: ${DOCKER_HUB_USER:-0leksandrt}/svitlytsya:${APP_TAG:-v2}
     container_name: svitlytsya-app
     restart: unless-stopped
     ports:
@@ -19,7 +19,7 @@ services:
       - svitlytsya-net
 
   db:
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     container_name: svitlytsya-db
     restart: unless-stopped
     environment:
